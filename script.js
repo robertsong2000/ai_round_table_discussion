@@ -12,6 +12,12 @@ class AIRoundTable {
         this.maxRounds = 15;
         this.conversationHistory = [];
         this.consensusKeywords = ['同意', '共识', '认同', '共同', '一致', '总结', '归纳', '总之', '说到底'];
+        this.tokenUsage = {
+            total: 0,
+            perRound: {},
+            perCharacter: {},
+            perMessage: []
+        };
         
         this.characters = {
             'philosopher-li': {
@@ -249,6 +255,17 @@ class AIRoundTable {
         this.currentSpeakerIndex = 0;
         this.discussionRound = 0;
         this.conversationHistory = [];
+        this.tokenUsage = {
+            total: 0,
+            perRound: {},
+            perCharacter: {},
+            perMessage: []
+        };
+        
+        // 初始化每个角色的token计数
+        Array.from(this.selectedCharacters).forEach(id => {
+            this.tokenUsage.perCharacter[id] = 0;
+        });
         
         // 清空API会话历史
         if (this.apiAvailable && this.qwenAPI) {
@@ -258,6 +275,7 @@ class AIRoundTable {
         // 添加系统提示消息
         this.addSystemMessage('正在初始化AI对话...');
         this.addSystemMessage(`讨论将在最多${this.maxRounds}轮内完成，将自动收敛到共识`);
+        this.addSystemMessage('Token用量统计已启动');
         
         // 延迟开始对话，让用户有时间看到初始化消息
         setTimeout(() => {
@@ -303,7 +321,16 @@ class AIRoundTable {
                 message = await this.getAIResponse(characterId);
             } else {
                 // 使用模拟对话，根据轮次调整内容
-                message = this.generateMessage(character, this.discussionTopic, this.discussionRound);
+            message = this.generateMessage(character, this.discussionTopic, this.discussionRound);
+            
+            // 模拟token用量计算
+            const contextLength = this.buildDiscussionContext(characterId).length;
+            const inputTokens = Math.ceil(contextLength * 1.5);
+            const outputTokens = Math.ceil(message.length * 1.5);
+            const totalTokens = inputTokens + outputTokens;
+            
+            // 记录token用量
+            this.recordTokenUsage(characterId, totalTokens, inputTokens, outputTokens);
             }
             
             // 移除输入状态，显示消息
@@ -347,6 +374,9 @@ class AIRoundTable {
         // 构建对话上下文
         const context = this.buildDiscussionContext(characterId);
         
+        // 计算输入token数（粗略估计：中文字符数*1.5）
+        const inputTokens = Math.ceil(context.length * 1.5);
+        
         // 调用API获取回复
         const result = await this.qwenAPI.sendMessage(
             context,
@@ -357,6 +387,13 @@ class AIRoundTable {
         if (!result.success) {
             throw new Error(result.error || 'API调用失败');
         }
+        
+        // 计算输出token数
+        const outputTokens = Math.ceil(result.content.length * 1.5);
+        const totalTokens = inputTokens + outputTokens;
+        
+        // 记录token用量
+        this.recordTokenUsage(characterId, totalTokens, inputTokens, outputTokens);
         
         // 限制回复长度在200字以内
         let response = result.content;
@@ -584,16 +621,66 @@ ${previousMessages}
         const messageElement = document.createElement('div');
         messageElement.className = 'message system-message';
         
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('zh-CN', { 
+            hour: '2-digit', 
+            minute: '2-digit' 
+        });
+        
         messageElement.innerHTML = `
-            <div class="message-content" style="font-style: italic; color: #718096; text-align: center;">
-                ${message}
+            <div class="message-header">
+                <span class="message-avatar">🤖</span>
+                <span class="message-author">系统</span>
+                <span class="message-time">${timeString}</span>
             </div>
+            <div class="message-content">${message}</div>
         `;
         
         messagesContainer.appendChild(messageElement);
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
     }
 
+    // 记录token用量
+    recordTokenUsage(characterId, totalTokens, inputTokens, outputTokens) {
+        const character = this.characters[characterId];
+        const characterArray = Array.from(this.selectedCharacters);
+        const currentRound = Math.floor(this.discussionRound / characterArray.length) + 1;
+        
+        // 更新总用量
+        this.tokenUsage.total += totalTokens;
+        
+        // 更新每轮用量
+        if (!this.tokenUsage.perRound[currentRound]) {
+            this.tokenUsage.perRound[currentRound] = 0;
+        }
+        this.tokenUsage.perRound[currentRound] += totalTokens;
+        
+        // 更新每个角色的用量
+        this.tokenUsage.perCharacter[characterId] += totalTokens;
+        
+        // 记录每条消息的用量
+        this.tokenUsage.perMessage.push({
+            character: character.name,
+            round: currentRound,
+            tokens: totalTokens,
+            inputTokens,
+            outputTokens,
+            timestamp: new Date().toLocaleTimeString('zh-CN')
+        });
+        
+        // 显示当前轮次token用量
+        this.displayTokenUsage(currentRound);
+    }
+    
+    // 显示token用量统计
+    displayTokenUsage(round) {
+        const roundTokens = this.tokenUsage.perRound[round] || 0;
+        const totalTokens = this.tokenUsage.total;
+        const avgPerMessage = Math.round(totalTokens / this.tokenUsage.perMessage.length);
+        
+        this.addSystemMessage(`第${round}轮token用量：${roundTokens} tokens | 总计：${totalTokens} tokens | 平均：${avgPerMessage} tokens/条`);
+    }
+    
     // 检查是否达成共识
     checkConsensusReached() {
         if (this.conversationHistory.length < 5) {
@@ -624,6 +711,9 @@ ${previousMessages}
         const topic = this.discussionTopic;
         const keyPoints = this.extractKeyPoints();
         
+        // 生成token用量总结
+        const tokenSummary = this.generateTokenSummary();
+        
         // 生成共识总结
         let consensus = `经过${Math.floor(this.discussionRound / characterArray.length) + 1}轮深入讨论，我们达成了以下共识：\n\n`;
         
@@ -631,6 +721,8 @@ ${previousMessages}
         consensus += keyPoints;
         consensus += `\n\n**最终共识：**\n`;
         consensus += this.generateConsensusStatement();
+        consensus += `\n\n**Token用量统计：**\n`;
+        consensus += tokenSummary;
         
         this.addSystemMessage(consensus);
         
@@ -692,6 +784,37 @@ ${previousMessages}
         this.addSystemMessage('讨论已恢复');
     }
     
+    // 生成token用量总结
+    generateTokenSummary() {
+        const characterArray = Array.from(this.selectedCharacters);
+        const totalRounds = Math.floor(this.discussionRound / characterArray.length) + 1;
+        const totalMessages = this.tokenUsage.perMessage.length;
+        
+        let summary = `总token用量：${this.tokenUsage.total.toLocaleString()} tokens\n`;
+        summary += `讨论轮次：${totalRounds}轮\n`;
+        summary += `消息总数：${totalMessages}条\n`;
+        summary += `平均每条消息：${Math.round(this.tokenUsage.total / totalMessages)} tokens\n\n`;
+        
+        // 每轮用量详情
+        summary += `**每轮token用量详情：**\n`;
+        for (let round = 1; round <= totalRounds; round++) {
+            const roundTokens = this.tokenUsage.perRound[round] || 0;
+            const messagesInRound = this.tokenUsage.perMessage.filter(msg => msg.round === round).length;
+            summary += `第${round}轮：${roundTokens.toLocaleString()} tokens (${messagesInRound}条消息)\n`;
+        }
+        
+        // 每个角色的用量
+        summary += `\n**各角色token用量：**\n`;
+        characterArray.forEach(id => {
+            const character = this.characters[id];
+            const characterTokens = this.tokenUsage.perCharacter[id] || 0;
+            const percentage = ((characterTokens / this.tokenUsage.total) * 100).toFixed(1);
+            summary += `${character.name}：${characterTokens.toLocaleString()} tokens (${percentage}%)\n`;
+        });
+        
+        return summary;
+    }
+
     stopDiscussion() {
         this.isDiscussing = false;
         this.isPaused = false;

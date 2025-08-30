@@ -415,6 +415,28 @@ textarea:focus {
     text-align: center;
 }
 
+.token-usage {
+    background: linear-gradient(135deg, #36d1dc 0%, #5b86e5 100%);
+    color: white;
+    font-size: 0.9em;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin: 5px 0;
+    display: inline-block;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.token-summary {
+    background: #f8f9fa;
+    border-left: 4px solid #007bff;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    white-space: pre-line;
+    line-height: 1.6;
+}
+
 .discussion-controls {
     text-align: center;
 }
