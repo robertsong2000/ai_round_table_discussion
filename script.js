@@ -741,15 +741,15 @@ ${previousMessages}
         // 生成token用量总结
         const tokenSummary = this.generateTokenSummary();
         
-        // 生成共识总结
-        let consensus = `经过${Math.floor(this.discussionRound / characterArray.length) + 1}轮深入讨论，我们达成了以下共识：\n\n`;
+        // 生成共识总结，使用HTML格式确保正确显示
+        let consensus = `经过${Math.floor(this.discussionRound / characterArray.length) + 1}轮深入讨论，我们达成了以下共识：<br><br>`;
         
-        consensus += `**关于"${topic}"的讨论总结：**\n`;
-        consensus += keyPoints;
-        consensus += `\n\n**最终共识：**\n`;
+        consensus += `<strong>关于"${topic}"的讨论总结：</strong><br>`;
+        consensus += keyPoints.replace(/\n/g, '<br>');
+        consensus += `<br><br><strong>最终共识：</strong><br>`;
         consensus += this.generateConsensusStatement();
-        consensus += `\n\n**Token用量统计：**\n`;
-        consensus += tokenSummary;
+        consensus += `<br><br><strong>Token用量统计：</strong><br>`;
+        consensus += tokenSummary.replace(/\n/g, '<br>');
         
         this.addSystemMessage(consensus);
         
@@ -778,7 +778,7 @@ ${previousMessages}
             });
         });
         
-        return points.slice(0, 5).join('\n'); // 限制为5个关键点
+        return points.slice(0, 5).join('<br>'); // 限制为5个关键点，使用HTML换行
     }
 
     // 生成共识声明
@@ -817,26 +817,26 @@ ${previousMessages}
         const totalRounds = Math.floor(this.discussionRound / characterArray.length) + 1;
         const totalMessages = this.tokenUsage.perMessage.length;
         
-        let summary = `总token用量：${this.tokenUsage.total.toLocaleString()} tokens\n`;
-        summary += `讨论轮次：${totalRounds}轮\n`;
-        summary += `消息总数：${totalMessages}条\n`;
-        summary += `平均每条消息：${Math.round(this.tokenUsage.total / totalMessages)} tokens\n\n`;
+        let summary = `总token用量：${this.tokenUsage.total.toLocaleString()} tokens<br>`;
+        summary += `讨论轮次：${totalRounds}轮<br>`;
+        summary += `消息总数：${totalMessages}条<br>`;
+        summary += `平均每条消息：${Math.round(this.tokenUsage.total / totalMessages)} tokens<br><br>`;
         
         // 每轮用量详情
-        summary += `**每轮token用量详情：**\n`;
+        summary += `<strong>每轮token用量详情：</strong><br>`;
         for (let round = 1; round <= totalRounds; round++) {
             const roundTokens = this.tokenUsage.perRound[round] || 0;
             const messagesInRound = this.tokenUsage.perMessage.filter(msg => msg.round === round).length;
-            summary += `第${round}轮：${roundTokens.toLocaleString()} tokens (${messagesInRound}条消息)\n`;
+            summary += `第${round}轮：${roundTokens.toLocaleString()} tokens (${messagesInRound}条消息)<br>`;
         }
         
         // 每个角色的用量
-        summary += `\n**各角色token用量：**\n`;
+        summary += `<br><strong>各角色token用量：</strong><br>`;
         characterArray.forEach(id => {
             const character = this.characters[id];
             const characterTokens = this.tokenUsage.perCharacter[id] || 0;
             const percentage = ((characterTokens / this.tokenUsage.total) * 100).toFixed(1);
-            summary += `${character.name}：${characterTokens.toLocaleString()} tokens (${percentage}%)\n`;
+            summary += `${character.name}：${characterTokens.toLocaleString()} tokens (${percentage}%)<br>`;
         });
         
         return summary;
