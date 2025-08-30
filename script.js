@@ -104,6 +104,33 @@ class AIRoundTable {
             this.validateForm();
         });
         
+        // 示例话题按钮点击事件
+        const exampleButtons = document.querySelectorAll('.example-btn');
+        exampleButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const topic = button.dataset.topic;
+                document.getElementById('topicInput').value = topic;
+                this.updateCharCounter();
+                this.validateForm();
+                
+                // 滚动到输入框
+                document.getElementById('topicInput').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center' 
+                });
+                
+                // 添加视觉反馈
+                const input = document.getElementById('topicInput');
+                input.style.borderColor = '#667eea';
+                input.style.boxShadow = '0 0 0 3px rgba(102, 126, 234, 0.1)';
+                
+                setTimeout(() => {
+                    input.style.borderColor = '#e2e8f0';
+                    input.style.boxShadow = 'none';
+                }, 1000);
+            });
+        });
+        
         // 角色选择
         const characterCards = document.querySelectorAll('.character-card');
         characterCards.forEach(card => {
