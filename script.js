@@ -275,7 +275,6 @@ class AIRoundTable {
         // 添加系统提示消息
         this.addSystemMessage('正在初始化AI对话...');
         this.addSystemMessage(`讨论将在最多${this.maxRounds}轮内完成，将自动收敛到共识`);
-        this.addSystemMessage('Token用量统计已启动');
         
         // 延迟开始对话，让用户有时间看到初始化消息
         setTimeout(() => {
@@ -320,22 +319,39 @@ class AIRoundTable {
                 // 使用真实API，根据轮次调整提示
                 message = await this.getAIResponse(characterId);
             } else {
-                // 使用模拟对话，根据轮次调整内容
+            // 使用模拟对话，根据轮次调整内容
+            
+            // 调试信息：在控制台显示模拟对话的系统提示
+            const contextLength = this.buildDiscussionContext(characterId).length;
+            console.log(`=== ${character.name} 的模拟对话提示 ===`);
+            console.log('角色:', character.name);
+            console.log('个性描述:', character.personality);
+            console.log('说话风格:', character.speakingStyle);
+            console.log('当前轮次:', this.discussionRound);
+            console.log('上下文长度:', contextLength);
+            console.log('====================================');
+            
             message = this.generateMessage(character, this.discussionTopic, this.discussionRound);
             
             // 模拟token用量计算
-            const contextLength = this.buildDiscussionContext(characterId).length;
             const inputTokens = Math.ceil(contextLength * 1.5);
             const outputTokens = Math.ceil(message.length * 1.5);
             const totalTokens = inputTokens + outputTokens;
             
             // 记录token用量
             this.recordTokenUsage(characterId, totalTokens, inputTokens, outputTokens);
-            }
+            
+            // 调试信息：显示模拟回复
+            console.log(`${character.name} 的模拟回复:`, message);
+        }
+            
+            // 获取当前发言的token数
+            const currentMessage = this.tokenUsage.perMessage[this.tokenUsage.perMessage.length - 1];
+            const tokenCount = currentMessage ? currentMessage.tokens : null;
             
             // 移除输入状态，显示消息
             this.hideTypingIndicator();
-            this.addCharacterMessage(character, message);
+            this.addCharacterMessage(character, message, tokenCount);
             
             // 记录消息到历史
             this.conversationHistory.push({
@@ -374,6 +390,15 @@ class AIRoundTable {
         // 构建对话上下文
         const context = this.buildDiscussionContext(characterId);
         
+        // 调试信息：在控制台显示系统提示词
+        const character = this.characters[characterId];
+        console.log(`=== ${character.name} 的系统提示词 ===`);
+        console.log('角色:', character.name);
+        console.log('个性描述:', character.personality);
+        console.log('说话风格:', character.speakingStyle);
+        console.log('完整上下文提示:', context.substring(0, 200) + '...');
+        console.log('====================================');
+        
         // 计算输入token数（粗略估计：中文字符数*1.5）
         const inputTokens = Math.ceil(context.length * 1.5);
         
@@ -409,6 +434,9 @@ class AIRoundTable {
                 response = response.substring(0, lastSentenceEnd + 1);
             }
         }
+        
+        // 调试信息：显示AI回复
+        console.log(`${character.name} 的回复:`, response);
         
         return response;
     }
@@ -450,7 +478,7 @@ ${previousMessages}
         return contextPrompt;
     }
     
-    addCharacterMessage(character, message) {
+    addCharacterMessage(character, message, tokenCount = null) {
         const messagesContainer = document.getElementById('messagesContainer');
         const messageElement = document.createElement('div');
         messageElement.className = 'message';
@@ -461,11 +489,14 @@ ${previousMessages}
             minute: '2-digit' 
         });
         
+        // 如果有token计数，显示在时间上
+        const timeDisplay = tokenCount ? `${timeString} · ${tokenCount} tokens` : timeString;
+        
         messageElement.innerHTML = `
             <div class="message-header">
                 <span class="message-avatar">${character.avatar}</span>
                 <span class="message-author">${character.name}</span>
-                <span class="message-time">${timeString}</span>
+                <span class="message-time">${timeDisplay}</span>
             </div>
             <div class="message-content">${message}</div>
         `;
@@ -672,13 +703,9 @@ ${previousMessages}
         this.displayTokenUsage(currentRound);
     }
     
-    // 显示token用量统计
+    // 显示token用量统计（已废弃，改为在发言时间显示）
     displayTokenUsage(round) {
-        const roundTokens = this.tokenUsage.perRound[round] || 0;
-        const totalTokens = this.tokenUsage.total;
-        const avgPerMessage = Math.round(totalTokens / this.tokenUsage.perMessage.length);
-        
-        this.addSystemMessage(`第${round}轮token用量：${roundTokens} tokens | 总计：${totalTokens} tokens | 平均：${avgPerMessage} tokens/条`);
+        // 不再单独显示系统消息，改为在发言时间显示
     }
     
     // 检查是否达成共识

@@ -329,6 +329,7 @@ textarea:focus {
     font-size: 12px;
     color: #a0aec0;
     margin-left: auto;
+    white-space: nowrap;
 }
 
 /* 输入状态指示器 */
