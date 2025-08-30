@@ -407,7 +407,7 @@ textarea:focus {
 }
 
 .system-message {
-    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    background: linear-gradient(135deg, #36d1dc 0%, #5b86e5 100%);
     color: white;
     font-weight: 500;
     border-radius: 18px;
