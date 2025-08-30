@@ -853,47 +853,83 @@ ${conversationText}
 
     // 提取关键观点
     extractKeyPoints() {
-        const points = [];
-        const seenPoints = new Set();
+        const characterArray = Array.from(this.selectedCharacters);
+        const characterSummaries = {};
         
-        // 按主题分类观点
-        const themes = {
-            '技术': [],
-            '商业': [],
-            '社会': [],
-            '风险': [],
-            '机遇': []
-        };
-        
-        this.conversationHistory.forEach(msg => {
-            const content = msg.content;
-            const character = this.characters[msg.characterId];
-            const characterName = character ? character.name : '未知角色';
-            
-            // 识别观点类型和内容
-            if (content.includes('人工智能') || content.includes('AI') || content.includes('技术')) {
-                themes['技术'].push(`${characterName}：${content.substring(0, 80)}...`);
-            }
-            if (content.includes('投资') || content.includes('商业') || content.includes('市场')) {
-                themes['商业'].push(`${characterName}：${content.substring(0, 80)}...`);
-            }
-            if (content.includes('社会') || content.includes('人类') || content.includes('生活')) {
-                themes['社会'].push(`${characterName}：${content.substring(0, 80)}...`);
-            }
-            if (content.includes('风险') || content.includes('挑战') || content.includes('问题')) {
-                themes['风险'].push(`${characterName}：${content.substring(0, 80)}...`);
-            }
-            if (content.includes('机遇') || content.includes('前景') || content.includes('发展')) {
-                themes['机遇'].push(`${characterName}：${content.substring(0, 80)}...`);
+        // 初始化每个角色的观点列表
+        characterArray.forEach(id => {
+            const character = this.characters[id];
+            if (character) {
+                characterSummaries[character.name] = {
+                    name: character.name,
+                    avatar: character.avatar,
+                    points: [],
+                    keyThemes: []
+                };
             }
         });
         
-        // 生成主题化总结
+        // 收集每个角色的观点
+        this.conversationHistory.forEach(msg => {
+            const content = msg.content;
+            
+            // 确定角色名称
+            let characterName = '未知角色';
+            
+            // 方法1：从characterId获取
+            if (msg.characterId && this.characters[msg.characterId]) {
+                characterName = this.characters[msg.characterId].name;
+            } 
+            // 方法2：从消息内容提取
+            else {
+                const contentMatch = content.match(/^(.+?)：/);
+                if (contentMatch) {
+                    const extractedName = contentMatch[1];
+                    // 检查是否是已知角色
+                    const foundChar = Object.values(this.characters).find(c => c.name === extractedName);
+                    if (foundChar) {
+                        characterName = foundChar.name;
+                    }
+                }
+            }
+            
+            // 清理内容，移除角色前缀
+            const cleanContent = content.replace(/^(.+?)：/, '').trim();
+            
+            if (cleanContent && characterSummaries[characterName]) {
+                characterSummaries[characterName].points.push(cleanContent);
+                
+                // 提取关键词主题
+                const keywords = [];
+                if (cleanContent.includes('人工智能') || cleanContent.includes('AI')) keywords.push('AI');
+                if (cleanContent.includes('技术') || cleanContent.includes('创新')) keywords.push('技术');
+                if (cleanContent.includes('商业') || cleanContent.includes('投资') || cleanContent.includes('市场')) keywords.push('商业');
+                if (cleanContent.includes('社会') || cleanContent.includes('人类')) keywords.push('社会');
+                if (cleanContent.includes('风险') || cleanContent.includes('挑战')) keywords.push('风险');
+                if (cleanContent.includes('机遇') || cleanContent.includes('前景')) keywords.push('机遇');
+                
+                characterSummaries[characterName].keyThemes.push(...keywords);
+            }
+        });
+        
+        // 生成按角色分类的总结
         let summary = '';
-        Object.entries(themes).forEach(([theme, items]) => {
-            if (items.length > 0) {
-                summary += `<strong>${theme}观点：</strong><br>`;
-                summary += items.slice(0, 2).join('<br>') + '<br><br>';
+        
+        Object.values(characterSummaries).forEach(charSummary => {
+            if (charSummary.points.length > 0) {
+                // 去重关键词主题
+                const uniqueThemes = [...new Set(charSummary.keyThemes)];
+                const themeText = uniqueThemes.length > 0 ? `主要涉及：${uniqueThemes.join('、')}` : '';
+                
+                summary += `<div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <h4 style="margin: 0 0 10px 0; color: #2d3748;">
+                        ${charSummary.avatar} ${charSummary.name}
+                        ${themeText ? `<small style="color: #718096; font-weight: normal;">(${themeText})</small>` : ''}
+                    </h4>
+                    <ul style="margin: 0; padding-left: 20px; color: #4a5568;">
+                        ${charSummary.points.map(point => `<li style="margin-bottom: 8px;">${point}</li>`).join('')}
+                    </ul>
+                </div>`;
             }
         });
         
