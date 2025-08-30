@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI圆桌讨论室</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>AI圆桌讨论室</h1>
+            <p>让不同AI角色围绕您的话题展开深度讨论</p>
+        </header>
+
+        <main class="main-content">
+            <section class="topic-input">
+                <h2>输入讨论话题</h2>
+                <div class="input-container">
+                    <textarea 
+                        id="topicInput" 
+                        placeholder="请输入您希望AI们讨论的话题或问题（0-500字）&#10;&#10;建议描述具体问题或场景以提升讨论效果，例如：&#10;'如何平衡工作与生活？'&#10;'人工智能对教育的影响'&#10;'未来城市发展的挑战与机遇'"
+                        maxlength="500"
+                    ></textarea>
+                    <div class="char-counter">
+                        <span id="charCount">0</span>/500
+                    </div>
+                </div>
+            </section>
+
+            <section class="character-selection">
+                <h2>选择参与讨论的AI角色</h2>
+                <p class="selection-info">最多可选择10个角色</p>
+                <div class="characters-grid">
+                    <div class="character-card" data-character="old-li">
+                        <div class="character-avatar">👴</div>
+                        <h3>老李</h3>
+                        <p>善于追问事物意义，具有丰富的人生阅历和哲学思考能力</p>
+                        <div class="character-checkbox">
+                            <input type="checkbox" id="old-li" name="characters">
+                            <label for="old-li">选择</label>
+                        </div>
+                    </div>
+
+                    <div class="character-card" data-character="big-wang">
+                        <div class="character-avatar">👨‍💼</div>
+                        <h3>大王</h3>
+                        <p>注重实际落地，具有商业思维和项目管理经验</p>
+                        <div class="character-checkbox">
+                            <input type="checkbox" id="big-wang" name="characters">
+                            <label for="big-wang">选择</label>
+                        </div>
+                    </div>
+
+                    <div class="character-card" data-character="xiao-zhang">
+                        <div class="character-avatar">👨‍🎓</div>
+                        <h3>小张</h3>
+                        <p>思路活跃，具有创新思维和快速学习能力</p>
+                        <div class="character-checkbox">
+                            <input type="checkbox" id="xiao-zhang" name="characters">
+                            <label for="xiao-zhang">选择</label>
+                        </div>
+                    </div>
+
+                    <div class="character-card" data-character="prof-chen">
+                        <div class="character-avatar">👩‍🏫</div>
+                        <h3>陈教授</h3>
+                        <p>学术严谨，具有深厚的理论知识和研究能力</p>
+                        <div class="character-checkbox">
+                            <input type="checkbox" id="prof-chen" name="characters">
+                            <label for="prof-chen">选择</label>
+                        </div>
+                    </div>
+
+                    <div class="character-card" data-character="engineer-wu">
+                        <div class="character-avatar">👨‍🔧</div>
+                        <h3>吴工程师</h3>
+                        <p>技术专家，注重逻辑分析和系统化解决方案</p>
+                        <div class="character-checkbox">
+                            <input type="checkbox" id="engineer-wu" name="characters">
+                            <label for="engineer-wu">选择</label>
+                        </div>
+                    </div>
+
+                    <div class="character-card" data-character="artist-lin">
+                        <div class="character-avatar">👩‍🎨</div>
+                        <h3>林艺术家</h3>
+                        <p>创意丰富，具有独特的审美视角和想象力</p>
+                        <div class="character-checkbox">
+                            <input type="checkbox" id="artist-lin" name="characters">
+                            <label for="artist-lin">选择</label>
+                        </div>
+                    </div>
+
+                    <div class="character-card" data-character="dr-zhou">
+                        <div class="character-avatar">👨‍⚕️</div>
+                        <h3>周医生</h3>
+                        <p>关怀人性，具有医学背景和心理学洞察力</p>
+                        <div class="character-checkbox">
+                            <input type="checkbox" id="dr-zhou" name="characters">
+                            <label for="dr-zhou">选择</label>
+                        </div>
+                    </div>
+
+                    <div class="character-card" data-character="lawyer-huang">
+                        <div class="character-avatar">👩‍⚖️</div>
+                        <h3>黄律师</h3>
+                        <p>思维缜密，具有法律思维和风险意识</p>
+                        <div class="character-checkbox">
+                            <input type="checkbox" id="lawyer-huang" name="characters">
+                            <label for="lawyer-huang">选择</label>
+                        </div>
+                    </div>
+
+                    <div class="character-card" data-character="investor-liu">
+                        <div class="character-avatar">👨‍💼</div>
+                        <h3>刘投资者</h3>
+                        <p>眼光独到，具有投资眼光和市场洞察力</p>
+                        <div class="character-checkbox">
+                            <input type="checkbox" id="investor-liu" name="characters">
+                            <label for="investor-liu">选择</label>
+                        </div>
+                    </div>
+
+                    <div class="character-card" data-character="journalist-zhao">
+                        <div class="character-avatar">👩‍🔬</div>
+                        <h3>赵记者</h3>
+                        <p>观察敏锐，具有新闻敏感性和社会洞察力</p>
+                        <div class="character-checkbox">
+                            <input type="checkbox" id="journalist-zhao" name="characters">
+                            <label for="journalist-zhao">选择</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="selection-count">
+                    已选择 <span id="selectedCount">0</span>/10 个角色
+                </div>
+            </section>
+
+            <section class="control-panel">
+                <button id="startDiscussion" class="btn btn-primary" disabled>开始讨论</button>
+                <button id="resetForm" class="btn btn-secondary">重置</button>
+            </section>
+
+            <section class="discussion-area" id="discussionArea" style="display: none;">
+                <div class="discussion-header">
+                    <h2>讨论进行中</h2>
+                    <button id="stopDiscussion" class="btn btn-danger">停止讨论</button>
+                </div>
+                <div class="messages-container" id="messagesContainer">
+                    <!-- 讨论消息将在这里显示 -->
+                </div>
+                <div class="discussion-controls">
+                    <button id="pauseDiscussion" class="btn btn-secondary">暂停</button>
+                    <button id="resumeDiscussion" class="btn btn-secondary" style="display: none;">继续</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
