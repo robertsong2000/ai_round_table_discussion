@@ -762,39 +762,81 @@ ${previousMessages}
         const points = [];
         const seenPoints = new Set();
         
+        // 按主题分类观点
+        const themes = {
+            '技术': [],
+            '商业': [],
+            '社会': [],
+            '风险': [],
+            '机遇': []
+        };
+        
         this.conversationHistory.forEach(msg => {
-            // 提取每句话的核心观点
-            const sentences = msg.content.split(/[。！？.!?]/);
-            sentences.forEach(sentence => {
-                const trimmed = sentence.trim();
-                if (trimmed.length > 10 && !seenPoints.has(trimmed)) {
-                    // 提取有价值的观点
-                    if (trimmed.includes('认为') || trimmed.includes('觉得') || 
-                        trimmed.includes('应该') || trimmed.includes('需要')) {
-                        points.push(`• ${trimmed}`);
-                        seenPoints.add(trimmed);
-                    }
-                }
-            });
+            const content = msg.content;
+            const character = this.characters[msg.characterId];
+            
+            // 识别观点类型和内容
+            if (content.includes('人工智能') || content.includes('AI') || content.includes('技术')) {
+                themes['技术'].push(`${character.name}：${content.substring(0, 80)}...`);
+            }
+            if (content.includes('投资') || content.includes('商业') || content.includes('市场')) {
+                themes['商业'].push(`${character.name}：${content.substring(0, 80)}...`);
+            }
+            if (content.includes('社会') || content.includes('人类') || content.includes('生活')) {
+                themes['社会'].push(`${character.name}：${content.substring(0, 80)}...`);
+            }
+            if (content.includes('风险') || content.includes('挑战') || content.includes('问题')) {
+                themes['风险'].push(`${character.name}：${content.substring(0, 80)}...`);
+            }
+            if (content.includes('机遇') || content.includes('前景') || content.includes('发展')) {
+                themes['机遇'].push(`${character.name}：${content.substring(0, 80)}...`);
+            }
         });
         
-        return points.slice(0, 5).join('<br>'); // 限制为5个关键点，使用HTML换行
+        // 生成主题化总结
+        let summary = '';
+        Object.entries(themes).forEach(([theme, items]) => {
+            if (items.length > 0) {
+                summary += `<strong>${theme}观点：</strong><br>`;
+                summary += items.slice(0, 2).join('<br>') + '<br><br>';
+            }
+        });
+        
+        return summary || '各方观点精彩纷呈，进行了深入交流';
     }
 
     // 生成共识声明
     generateConsensusStatement() {
         const topic = this.discussionTopic;
-        const characterArray = Array.from(this.selectedCharacters);
         
-        // 根据讨论主题生成不同的共识声明
-        const statements = [
-            `大家一致认为，对于"${topic}"这个话题，需要综合考虑各方观点，找到平衡点。`,
-            `经过充分交流，我们认同"${topic}"是一个复杂的问题，需要多角度思考和实践验证。`,
-            `讨论表明，"${topic}"的关键在于理解不同立场，寻求最大公约数。`,
-            `各位专家的观点虽有差异，但在"${topic}"的核心价值上达成了基本一致。`
-        ];
+        // 分析讨论中的高频关键词和观点趋势
+        const allContent = this.conversationHistory.map(msg => msg.content).join(' ');
         
-        return statements[Math.floor(Math.random() * statements.length)];
+        // 识别主要观点倾向
+        let consensusPoints = [];
+        
+        if (allContent.includes('人工智能') || allContent.includes('AI')) {
+            consensusPoints.push('人工智能将是未来十年的核心驱动力');
+        }
+        if (allContent.includes('绿色能源') || allContent.includes('环保')) {
+            consensusPoints.push('绿色能源转型势不可挡');
+        }
+        if (allContent.includes('生物科技') || allContent.includes('医疗')) {
+            consensusPoints.push('生物科技创新将重塑医疗健康产业');
+        }
+        if (allContent.includes('风险') || allContent.includes('挑战')) {
+            consensusPoints.push('需要平衡创新发展与风险管控');
+        }
+        if (allContent.includes('投资') || allContent.includes('市场')) {
+            consensusPoints.push('长期价值投资策略更为稳健');
+        }
+        
+        // 生成基于实际讨论内容的共识声明
+        if (consensusPoints.length > 0) {
+            return `基于深入讨论，关于"${topic}"，我们达成以下共识：<br><br>• ${consensusPoints.join('<br>• ')}<br><br>各方一致认为，在把握机遇的同时，需要理性评估风险，制定符合实际的行动策略。`;
+        } else {
+            return `经过充分讨论，关于"${topic}"，各方认为需要从多个维度综合考虑，既要看到机遇，也要正视挑战，制定务实可行的行动方案。`;
+        }
     }
     
     pauseDiscussion() {
