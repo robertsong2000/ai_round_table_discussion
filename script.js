@@ -549,7 +549,7 @@ ${previousMessages}
             'ceo-wang': {
                 initial: `说到${topic}，我觉得关键是要看它能不能真正解决问题...`,
                 response: contextMessages.length > 0 ? `${contextMessages[contextMessages.length-1].author}提到的问题很实际，我觉得...` : `从商业角度看，${topic}的核心在于...`,
-                synthesis: contextMessages.length > 0 ? `结合大家的讨论，我觉得可以这样做...` : `我觉得${topic}最重要的是找到最适合的方法...`,
+                synthesis: contextMessages.length > 0 ? `结合大家的讨论，我觉得可以这样做...` : `我觉得${topic}最重要的核心在于找到最适合的方法...`,
                 consensus: `最终我们达成共识：${topic}还是要回归到用户需求本身...`
             },
             'innovator-zhang': {
@@ -571,7 +571,7 @@ ${previousMessages}
                 consensus: `技术上我们都认同，${topic}还是要找到最优的解决方案...`
             },
             'artist-lin': {
-                initial: `我觉得${topic}就像一幅画，每个人都有自己的解读...`,
+                initial: `我觉得${topic}就像一幅画，每个人都自己的解读...`,
                 response: contextMessages.length > 0 ? `${contextMessages[contextMessages.length-1].author}的描述很有感觉，${topic}让我想到...` : `从艺术的角度看，${topic}展现了不一样的魅力...`,
                 synthesis: contextMessages.length > 0 ? `我很欣赏${contextMessages[contextMessages.length-1].author}的视角，从美感来说...` : `大家的讨论像一首曲子，${topic}的节奏...`,
                 consensus: `艺术地来看，我们都感受到${topic}的丰富内涵...`
@@ -774,22 +774,23 @@ ${previousMessages}
         this.conversationHistory.forEach(msg => {
             const content = msg.content;
             const character = this.characters[msg.characterId];
+            const characterName = character ? character.name : '未知角色';
             
             // 识别观点类型和内容
             if (content.includes('人工智能') || content.includes('AI') || content.includes('技术')) {
-                themes['技术'].push(`${character.name}：${content.substring(0, 80)}...`);
+                themes['技术'].push(`${characterName}：${content.substring(0, 80)}...`);
             }
             if (content.includes('投资') || content.includes('商业') || content.includes('市场')) {
-                themes['商业'].push(`${character.name}：${content.substring(0, 80)}...`);
+                themes['商业'].push(`${characterName}：${content.substring(0, 80)}...`);
             }
             if (content.includes('社会') || content.includes('人类') || content.includes('生活')) {
-                themes['社会'].push(`${character.name}：${content.substring(0, 80)}...`);
+                themes['社会'].push(`${characterName}：${content.substring(0, 80)}...`);
             }
             if (content.includes('风险') || content.includes('挑战') || content.includes('问题')) {
-                themes['风险'].push(`${character.name}：${content.substring(0, 80)}...`);
+                themes['风险'].push(`${characterName}：${content.substring(0, 80)}...`);
             }
             if (content.includes('机遇') || content.includes('前景') || content.includes('发展')) {
-                themes['机遇'].push(`${character.name}：${content.substring(0, 80)}...`);
+                themes['机遇'].push(`${characterName}：${content.substring(0, 80)}...`);
             }
         });
         
