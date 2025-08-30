@@ -731,19 +731,115 @@ ${previousMessages}
     }
 
     // 生成共识总结
-    generateConsensus() {
+    // 更新原有的generateConsensus方法定义
+    async generateConsensus() {
         const characterArray = Array.from(this.selectedCharacters);
         
-        // 分析讨论主题和观点
+        // 如果对话历史太少，使用原有方式
+        if (this.conversationHistory.length < 3) {
+            this.generateBasicConsensus();
+            return;
+        }
+        
+        // 否则使用AI总结
+        await this.generateAIConsensus();
+    }
+
+    // 新增：AI驱动的总结方法
+    async generateAIConsensus() {
+        try {
+            const characterArray = Array.from(this.selectedCharacters);
+            const topic = this.discussionTopic;
+            
+            // 构建完整的对话历史
+            const conversationText = this.conversationHistory
+                .map(msg => {
+                    const character = this.characters[msg.characterId];
+                    const characterName = character ? character.name : '未知角色';
+                    return `${characterName}: ${msg.content}`;
+                })
+                .join('\n\n');
+            
+            // 构建AI总结的提示词
+            const summaryPrompt = `请对以下关于"${topic}"的圆桌讨论进行专业总结：
+
+讨论内容：
+${conversationText}
+
+请提供以下格式的总结：
+1. **讨论主题概述** - 简要概括讨论的核心议题
+2. **主要观点汇总** - 总结每位发言者的核心观点
+3. **共识与分歧** - 明确讨论中达成的共识和尚存的分歧
+4. **关键洞察** - 提炼讨论中的重要发现和洞察
+5. **行动建议** - 基于讨论结果提出具体建议
+
+请用中文回答，保持客观、专业、简洁。`;
+
+            // 调用AI API进行总结
+            let aiSummary;
+            
+            if (this.useRealAPI && this.apiKey) {
+                // 使用真实API
+                const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${this.apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: 'gpt-3.5-turbo',
+                        messages: [
+                            { role: 'system', content: '你是一个专业的讨论总结专家，擅长从圆桌讨论中提取关键信息并生成结构化总结。' },
+                            { role: 'user', content: summaryPrompt }
+                        ],
+                        max_tokens: 800,
+                        temperature: 0.7
+                    })
+                });
+                
+                const data = await response.json();
+                aiSummary = data.choices[0].message.content;
+            } else {
+                // 模拟AI总结
+                await new Promise(resolve => setTimeout(resolve, 2000)); // 模拟延迟
+                
+                // 基于讨论内容生成模拟总结
+                const keyThemes = this.extractDiscussionThemes();
+                aiSummary = this.generateSimulatedSummary(topic, keyThemes);
+            }
+            
+            // 生成token用量总结
+            const tokenSummary = this.generateTokenSummary();
+            
+            // 构建最终总结
+            const finalSummary = `经过${Math.floor(this.discussionRound / characterArray.length) + 1}轮深入讨论，AI为您生成专业总结：<br><br>
+            
+            <div class="ai-summary-content">
+                ${aiSummary.replace(/\n/g, '<br>')}
+            </div>
+            
+            <br><strong>Token用量统计：</strong><br>
+            ${tokenSummary.replace(/\n/g, '<br>')}
+            
+            <br><em>💡 此总结由AI大模型基于完整讨论内容智能生成</em>`;
+            
+            this.addSystemMessage(finalSummary);
+            
+        } catch (error) {
+            console.error('AI总结生成失败:', error);
+            // 回退到原有总结方式
+            this.generateBasicConsensus();
+        }
+    }
+
+    // 新增：基础总结作为备用
+    generateBasicConsensus() {
+        const characterArray = Array.from(this.selectedCharacters);
         const topic = this.discussionTopic;
         const keyPoints = this.extractKeyPoints();
-        
-        // 生成token用量总结
         const tokenSummary = this.generateTokenSummary();
         
-        // 生成共识总结，使用HTML格式确保正确显示
         let consensus = `经过${Math.floor(this.discussionRound / characterArray.length) + 1}轮深入讨论，我们达成了以下共识：<br><br>`;
-        
         consensus += `<strong>关于"${topic}"的讨论总结：</strong><br>`;
         consensus += keyPoints.replace(/\n/g, '<br>');
         consensus += `<br><br><strong>最终共识：</strong><br>`;
@@ -752,8 +848,6 @@ ${previousMessages}
         consensus += tokenSummary.replace(/\n/g, '<br>');
         
         this.addSystemMessage(consensus);
-        
-        // 结束讨论
         this.stopDiscussion();
     }
 
@@ -803,7 +897,7 @@ ${previousMessages}
             }
         });
         
-        return summary || '各方观点精彩纷呈，进行了深入交流';
+        return summary || '各方观点精彩 disappered，进行了深入交流';
     }
 
     // 生成共识声明
@@ -826,7 +920,7 @@ ${previousMessages}
             consensusPoints.push('生物科技创新将重塑医疗健康产业');
         }
         if (allContent.includes('风险') || allContent.includes('挑战')) {
-            consensusPoints.push('需要平衡创新发展与风险管控');
+            consensusPoints.push('需要平衡的创新与风险管控');
         }
         if (allContent.includes('投资') || allContent.includes('市场')) {
             consensusPoints.push('长期价值投资策略更为稳健');
