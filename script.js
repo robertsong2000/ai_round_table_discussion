@@ -420,143 +420,143 @@ ${previousMessages}
         const contextualResponses = {
             'philosopher-li': [
                 contextMessages.length > 0 ? 
-                    `刚才${contextMessages[contextMessages.length-1].author}提到了一个有趣的观点。从哲学角度来看，这引发了一个更深层的思考...` :
-                    `从哲学角度审视${topic}，我们需要思考其存在的本质意义...`,
+                    `刚才${contextMessages[contextMessages.length-1].author}说得很有意思，这让我想到一个问题...` :
+                    `关于${topic}，我觉得我们得先想想它到底意味着什么...`,
                 contextMessages.length > 0 ?
-                    `基于${contextMessages.map(m => m.author).join('和')}刚才的讨论，我想补充一个伦理学视角...` :
-                    `伦理学上分析，${topic}涉及的核心价值冲突在于...`,
+                    `听了${contextMessages.map(m => m.author).join('和')}的想法，我觉得从做人的角度来说...` :
+                    `说实话，${topic}让我想到我们平时可能忽略的一些事情...`,
                 contextMessages.length > 0 ?
-                    `我注意到${contextMessages[contextMessages.length-1].author}的观点中隐含了一个本体论问题...` :
-                    `本体论层面来看，${topic}反映了人类存在的根本困境...`,
+                    `我挺赞同${contextMessages[contextMessages.length-1].author}的看法，这让我想到...` :
+                    `我觉得${topic}背后其实反映了我们每个人都会遇到的问题...`,
                 contextMessages.length > 0 ?
-                    `综合各位的发言，特别是${contextMessages[0].author}的观点，我认为需要进一步深化...` :
-                    `从社会哲学视角，${topic}的深层矛盾体现了...`
+                    `大家说得都很好，我想补充一点自己的看法...` :
+                    `说到底，${topic}还是跟我们的日常生活息息相关...`
             ],
             'ceo-wang': [
                 contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}提到的观点很有启发，从商业模式角度...` :
-                    `从商业模式角度，${topic}的商业价值需要重新评估...`,
+                    `${contextMessages[contextMessages.length-1].author}提到的问题很实际，我觉得...` :
+                    `说到${topic}，我觉得关键是要看它能不能真正解决问题...`,
                 contextMessages.length > 0 ?
-                    `基于刚才${contextMessages.map(m => m.author).join('和')}的讨论，我想从战略层面补充...` :
-                    `战略层面考虑，${topic}的核心竞争力在于...`,
+                    `刚才${contextMessages.map(m => m.author).join('和')}的讨论让我想到，其实可以...` :
+                    `我觉得${topic}的核心在于找到最适合的方法...`,
                 contextMessages.length > 0 ?
-                    `结合${contextMessages[contextMessages.length-1].author}的观点，数字化转型背景下...` :
-                    `数字化转型背景下，${topic}的市场机遇包括...`,
+                    `${contextMessages[contextMessages.length-1].author}说得有道理，从做生意的角度...` :
+                    `从实际经验来看，${topic}最重要的是要接地气...`,
                 contextMessages.length > 0 ?
-                    `各位的讨论很有价值，从企业战略角度，我认为${topic}...` :
-                    `从企业战略角度，${topic}的长期价值体现在...`
+                    `各位的想法都很有启发，我觉得可以这样做...` :
+                    `说到底，${topic}还是要回归到用户需求本身...`
             ],
             'innovator-zhang': [
                 contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}的观点给了我灵感，突破性技术可能...` :
-                    `突破性技术可能为${topic}提供全新的解决路径...`,
+                    `${contextMessages[contextMessages.length-1].author}的脑洞真大，这让我想到一个新点子...` :
+                    `说到${topic}，我突然想到一个可能完全不同的思路...`,
                 contextMessages.length > 0 ?
-                    `基于${contextMessages.map(m => m.author).join('和')}刚才的见解，颠覆性创新思维下...` :
-                    `颠覆性创新思维下，${topic}的传统范式需要重构...`,
+                    `听了${contextMessages.map(m => m.author).join('和')}的想法，我觉得可以大胆一点...` :
+                    `其实${topic}不一定非得按老办法来，我们可以试试...`,
                 contextMessages.length > 0 ?
-                    `我认同${contextMessages[contextMessages.length-1].author}的看法，技术范式转换期...` :
-                    `技术范式转换期，${topic}的创新机遇在于...`,
+                    `我觉得${contextMessages[contextMessages.length-1].author}说得很对，可以在此基础上...` :
+                    `我觉得${topic}的关键在于打破常规思维...`,
                 contextMessages.length > 0 ?
-                    `综合大家的观点，前沿科技视角下，${topic}的突破点...` :
-                    `前沿科技视角下，${topic}的突破点可能在于...`
+                    `大家的讨论很有意思，我觉得可以换个角度看...` :
+                    `说到底，${topic}可能比我们想象的更有意思...`
             ],
             'prof-chen': [
                 contextMessages.length > 0 ?
-                    `刚才${contextMessages[contextMessages.length-1].author}的观点很有学术价值，根据相关研究...` :
-                    `根据相关研究，${topic}在学术界有多种理论解释...`,
+                    `刚才${contextMessages[contextMessages.length-1].author}说得很好，我补充一点...` :
+                    `关于${topic}，我觉得可以从几个角度来理解...`,
                 contextMessages.length > 0 ?
-                    `结合${contextMessages.map(m => m.author).join('和')}的讨论，从理论角度分析...` :
-                    `从理论角度分析，${topic}涉及到了多个学科的知识...`,
+                    `结合${contextMessages.map(m => m.author).join('和')}的观点，我发现...` :
+                    `其实${topic}在学术界也有很多讨论，简单来说...`,
                 contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}提到的现象很有趣，根据最新的研究成果...` :
-                    `根据最新的研究成果，${topic}的影响因素包括...`,
+                    `我注意到${contextMessages[contextMessages.length-1].author}提到的现象，这让我想到...` :
+                    `根据我了解的情况，${topic}的影响主要体现在...`,
                 contextMessages.length > 0 ?
-                    `各位的讨论提供了很好的案例，理论上来说...` :
-                    `理论上来说，${topic}的解决路径应该遵循以下原则...`
+                    `各位说得都很有道理，我想分享一些观察...` :
+                    `总的来说，${topic}是一个值得我们深入思考的问题...`
             ],
             'engineer-wu': [
                 contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}提到的问题很关键，从技术实现的角度...` :
-                    `从技术实现的角度，${topic}需要考虑系统架构设计...`,
+                    `${contextMessages[contextMessages.length-1].author}提到的问题很实在，技术上来说...` :
+                    `从技术角度看${topic}，我觉得关键是要...`,
                 contextMessages.length > 0 ?
-                    `基于${contextMessages.map(m => m.author).join('和')}的讨论，技术上分析...` :
-                    `技术上分析，${topic}的难点在于如何优化性能...`,
+                    `听了${contextMessages.map(m => m.author).join('和')}的讨论，我觉得可以这样解决...` :
+                    `其实${topic}的技术难点在于...`,
                 contextMessages.length > 0 ?
-                    `我注意到${contextMessages[contextMessages.length-1].author}提到的系统问题，从系统思维来看...` :
-                    `从系统思维来看，${topic}需要整体考虑各个模块的关系...`,
+                    `我同意${contextMessages[contextMessages.length-1].author}的看法，系统设计上...` :
+                    `我觉得${topic}需要整体考虑，不能只看局部...`,
                 contextMessages.length > 0 ?
-                    `综合大家的讨论，针对${topic}，我建议采用以下技术方案...` :
-                    `针对${topic}，我建议采用以下技术方案...`
+                    `综合大家的想法，我建议可以这样操作...` :
+                    `说到底，${topic}还是要找到最优的技术方案...`
             ],
             'artist-lin': [
                 contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}的表述很有画面感，${topic}就像一幅画...` :
-                    `${topic}就像一幅画，需要从不同的角度来欣赏...`,
+                    `${contextMessages[contextMessages.length-1].author}的描述很有感觉，${topic}让我想到...` :
+                    `我觉得${topic}就像一幅画，每个人都有自己的解读...`,
                 contextMessages.length > 0 ?
-                    `听了${contextMessages.map(m => m.author).join('和')}的讨论，我觉得${topic}充满了诗意...` :
-                    `我觉得${topic}充满了诗意，它让我想起了...`,
+                    `听了${contextMessages.map(m => m.author).join('和')}的分享，我觉得${topic}充满了...` :
+                    `我觉得${topic}其实挺美的，它让我联想到...`,
                 contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}的观点很有美感，从美学的角度...` :
-                    `从美学的角度，${topic}展现了人类思想的美丽...`,
+                    `我很欣赏${contextMessages[contextMessages.length-1].author}的视角，从美感来说...` :
+                    `从艺术的角度看，${topic}展现了不一样的魅力...`,
                 contextMessages.length > 0 ?
-                    `大家的讨论如同一首乐曲，${topic}的节奏和韵律...` :
-                    `${topic}如同一首乐曲，有着独特的节奏和韵律...`
+                    `大家的讨论像一首曲子，${topic}的节奏...` :
+                    `说到底，${topic}就像生活本身，丰富多彩...`
             ],
             'dr-zhou': [
                 contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}提到的观点让我想到，从人的健康角度考虑...` :
-                    `从人的健康角度考虑，${topic}对心理健康的影响是...`,
+                    `${contextMessages[contextMessages.length-1].author}说得很有道理，从健康角度...` :
+                    `说到${topic}，我觉得首先要考虑对人的影响...`,
                 contextMessages.length > 0 ?
-                    `基于${contextMessages.map(m => m.author).join('和')}的讨论，我注意到${topic}会影响到人们的生活质量...` :
-                    `我注意到${topic}会影响到人们的生活质量...`,
+                    `基于${contextMessages.map(m => m.author).join('和')}的讨论，我发现${topic}会影响...` :
+                    `我注意到${topic}其实跟我们的身心健康有很大关系...`,
                 contextMessages.length > 0 ?
-                    `我认同${contextMessages[contextMessages.length-1].author}的看法，从心理学角度分析...` :
-                    `从心理学角度分析，${topic}反映了人的某种需求...`,
+                    `我很认同${contextMessages[contextMessages.length-1].author}的看法，心理上...` :
+                    `从心理层面看，${topic}反映了人们的一些真实需求...`,
                 contextMessages.length > 0 ?
-                    `综合大家的观点，关怀人性是我们讨论${topic}时需要考虑的...` :
-                    `关怀人性是我们讨论${topic}时需要考虑的...`
+                    `综合大家的想法，我觉得${topic}最重要的是...` :
+                    `说到底，${topic}还是要回归到对人的关怀...`
             ],
             'lawyer-huang': [
                 contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}提到的风险很重要，从法律角度分析...` :
-                    `从法律角度分析，${topic}需要考虑相关法规的约束...`,
+                    `${contextMessages[contextMessages.length-1].author}提到的风险很重要，我觉得...` :
+                    `说到${topic}，我觉得还是要把风险考虑清楚...`,
                 contextMessages.length > 0 ?
-                    `结合${contextMessages.map(m => m.author).join('和')}的讨论，我们需要考虑${topic}可能带来的各种风险...` :
-                    `我们需要考虑${topic}可能带来的各种风险...`,
+                    `结合${contextMessages.map(m => m.author).join('和')}的想法，我们需要注意...` :
+                    `我觉得${topic}可能带来一些我们没注意到的问题...`,
                 contextMessages.length > 0 ?
-                    `我同意${contextMessages[contextMessages.length-1].author}的谨慎态度，${topic}的合规性需要仔细评估...` :
-                    `谨慎地说，${topic}的合规性需要仔细评估...`,
+                    `我同意${contextMessages[contextMessages.length-1].author}的谨慎态度，${topic}...` :
+                    `谨慎一点说，${topic}确实需要仔细评估...`,
                 contextMessages.length > 0 ?
-                    `综合各位的发言，从责任角度来说，${topic}涉及到的各方权益需要平衡...` :
-                    `从责任角度来说，${topic}涉及到的各方权益需要平衡...`
+                    `综合大家的讨论，我觉得${topic}需要平衡各方...` :
+                    `说到底，${topic}还是要权衡利弊，保护大家的权益...`
             ],
             'investor-liu': [
                 contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}的观点很有投资价值，从投资角度...` :
-                    `从投资角度，${topic}的市场价值如何评估？`,
+                    `${contextMessages[contextMessages.length-1].author}的观点很有价值，从投资角度看...` :
+                    `说到${topic}，我觉得关键是看它有没有市场潜力...`,
                 contextMessages.length > 0 ?
-                    `基于${contextMessages.map(m => m.author).join('和')}的见解，我认为${topic}有很好的发展前景...` :
-                    `我认为${topic}有很好的发展前景，但需要考虑...`,
+                    `基于${contextMessages.map(m => m.author).join('和')}的见解，我觉得${topic}...` :
+                    `我觉得${topic}很有前景，但也要注意风险...`,
                 contextMessages.length > 0 ?
-                    `听了${contextMessages[contextMessages.length-1].author}的分析，从长期投资的角度...` :
-                    `从长期投资的角度，${topic}的价值在于...`,
+                    `听了${contextMessages[contextMessages.length-1].author}的分析，长期来看...` :
+                    `从长期看，${topic}的价值在于能否持续创造价值...`,
                 contextMessages.length > 0 ?
-                    `综合大家的观点，市场趋势显示，${topic}相关的领域正在快速发展...` :
-                    `市场趋势显示，${topic}相关的领域正在快速发展...`
+                    `综合大家的观点，我觉得${topic}相关领域...` :
+                    `说到底，${topic}还是要看市场需不需要...`
             ],
             'journalist-zhao': [
                 contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}的观察很敏锐，从社会现象来看...` :
-                    `从社会现象来看，${topic}反映了当前的社会趋势...`,
+                    `${contextMessages[contextMessages.length-1].author}说得很有意思，我觉得...` :
+                    `说到${topic}，我觉得有很多值得报道的点...`,
                 contextMessages.length > 0 ?
-                    `基于${contextMessages.map(m => m.author).join('和')}的不同观点，我观察到${topic}在不同群体中的反应...` :
-                    `我观察到${topic}在不同群体中的反应各不相同...`,
+                    `结合${contextMessages.map(m => m.author).join('和')}的想法，我觉得${topic}...` :
+                    `我觉得${topic}其实反映了大家现在很关心的一个问题...`,
                 contextMessages.length > 0 ?
-                    `客观地说，结合${contextMessages[contextMessages.length-1].author}的看法，${topic}的影响已经超出了我们的预期...` :
-                    `客观地说，${topic}的影响已经超出了我们的预期...`,
+                    `听了${contextMessages[contextMessages.length-1].author}的见解，从大众角度看...` :
+                    `从大家关心的角度看，${topic}可能会...`,
                 contextMessages.length > 0 ?
-                    `综合各位的讨论，从媒体报道的角度，${topic}值得关注的关键点是...` :
-                    `从媒体报道的角度，${topic}值得关注的关键点是...`
+                    `综合大家的讨论，我觉得${topic}...` :
+                    `说到底，${topic}这个话题现在确实挺火的...`
             ]
         };
         
