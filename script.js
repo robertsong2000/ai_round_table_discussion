@@ -10,23 +10,23 @@ class AIRoundTable {
         this.apiAvailable = false;
         
         this.characters = {
-            'old-li': {
-                name: '老李',
-                avatar: '👴',
-                personality: '善于追问事物意义，具有丰富的人生阅历和哲学思考能力',
-                speakingStyle: '深思熟虑，经常用"我觉得"、"我认为"来表达观点'
+            'philosopher-li': {
+                name: '李哲学家',
+                avatar: '👨‍🏫',
+                personality: '哲学博士，专注于伦理学和社会哲学研究，具有深厚的哲学思辨能力',
+                speakingStyle: '严谨思辨，经常使用"从哲学角度"、"伦理学上"、"本体论层面"'
             },
-            'big-wang': {
-                name: '大王',
+            'ceo-wang': {
+                name: '王CEO',
                 avatar: '👨‍💼',
-                personality: '注重实际落地，具有商业思维和项目管理经验',
-                speakingStyle: '务实直接，经常讨论"可行性"、"ROI"、"实施计划"'
+                personality: '科技公司CEO，具有丰富的商业战略和数字化转型经验',
+                speakingStyle: '战略导向，经常使用"商业模式"、"战略层面"、"核心竞争力"'
             },
-            'xiao-zhang': {
-                name: '小张',
-                avatar: '👨‍🎓',
-                personality: '思路活跃，具有创新思维和快速学习能力',
-                speakingStyle: '思维跳跃，经常提出新想法，用"其实"、"换个角度"'
+            'innovator-zhang': {
+                name: '张创新家',
+                avatar: '👨‍🔬',
+                personality: '科技创新专家，专注于前沿技术研究和颠覆性创新',
+                speakingStyle: '前瞻性强，经常使用"突破性"、"颠覆性"、"范式转换"'
             },
             'prof-chen': {
                 name: '陈教授',
@@ -380,23 +380,23 @@ class AIRoundTable {
     
     generateMessage(character, topic, turn) {
         const messages = {
-            'old-li': [
-                `我觉得这个问题很有意思，从人生的角度来看，${topic}让我想到了很多...`,
-                `我认为${topic}背后有着更深层的原因，我们应该思考...`,
-                `在我的人生经历中，类似的问题让我明白了一个道理...`,
-                `从哲学的角度来说，${topic}涉及到人的本质问题...`
+            'philosopher-li': [
+                `从哲学角度审视${topic}，我们需要思考其存在的本质意义...`,
+                `伦理学上分析，${topic}涉及的核心价值冲突在于...`,
+                `本体论层面来看，${topic}反映了人类存在的根本困境...`,
+                `从社会哲学视角，${topic}的深层矛盾体现了...`
             ],
-            'big-wang': [
-                `从实际操作的角度来看，${topic}的可行性需要考虑几个方面...`,
-                `我觉得${topic}的ROI需要仔细评估，投入产出比是关键...`,
-                `要解决这个问题，我们需要制定一个具体的实施计划...`,
-                `从商业角度分析，${topic}的市场前景如何？`
+            'ceo-wang': [
+                `从商业模式角度，${topic}的商业价值需要重新评估...`,
+                `战略层面考虑，${topic}的核心竞争力在于...`,
+                `数字化转型背景下，${topic}的市场机遇包括...`,
+                `从企业战略角度，${topic}的长期价值体现在...`
             ],
-            'xiao-zhang': [
-                `其实${topic}可以换个角度思考，比如说...`,
-                `我有个新想法！关于${topic}，我们是否可以考虑...`,
-                `这个问题让我想到了一个创新点，${topic}其实可以...`,
-                `换个思路，${topic}的解决方案可能在我们意想不到的地方...`
+            'innovator-zhang': [
+                `突破性技术可能为${topic}提供全新的解决路径...`,
+                `颠覆性创新思维下，${topic}的传统范式需要重构...`,
+                `技术范式转换期，${topic}的创新机遇在于...`,
+                `前沿科技视角下，${topic}的突破点可能在于...`
             ],
             'prof-chen': [
                 `根据相关研究，${topic}在学术界有多种理论解释...`,
