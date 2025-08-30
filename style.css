@@ -332,6 +332,17 @@ textarea:focus {
 }
 
 /* 输入状态指示器 */
+.typing-indicator {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    margin: 8px 0;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 18px;
+    width: fit-content;
+    animation: fadeIn 0.3s ease-in;
+}
+
 .typing-indicator .message-content {
     display: flex;
     align-items: center;
@@ -364,6 +375,44 @@ textarea:focus {
         transform: scale(1);
         opacity: 1;
     }
+}
+
+.restart-section {
+    text-align: center;
+    margin: 20px 0;
+    padding: 20px;
+    border-top: 1px solid #eee;
+}
+
+.restart-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 25px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.restart-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.restart-btn:active {
+    transform: translateY(0);
+}
+
+.system-message {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    font-weight: 500;
+    border-radius: 18px;
+    margin: 8px 0;
+    padding: 12px 16px;
+    text-align: center;
 }
 
 .discussion-controls {

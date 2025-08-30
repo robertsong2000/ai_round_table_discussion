@@ -8,6 +8,10 @@ class AIRoundTable {
         this.discussionTopic = null;
         this.currentSpeakerIndex = 0;
         this.apiAvailable = false;
+        this.discussionRound = 0;
+        this.maxRounds = 15;
+        this.conversationHistory = [];
+        this.consensusKeywords = ['同意', '共识', '认同', '共同', '一致', '总结', '归纳', '总之', '说到底'];
         
         this.characters = {
             'philosopher-li': {
@@ -243,6 +247,8 @@ class AIRoundTable {
         this.discussionTopic = topic;
         this.currentSessionId = `session_${Date.now()}`;
         this.currentSpeakerIndex = 0;
+        this.discussionRound = 0;
+        this.conversationHistory = [];
         
         // 清空API会话历史
         if (this.apiAvailable && this.qwenAPI) {
@@ -251,6 +257,7 @@ class AIRoundTable {
         
         // 添加系统提示消息
         this.addSystemMessage('正在初始化AI对话...');
+        this.addSystemMessage(`讨论将在最多${this.maxRounds}轮内完成，将自动收敛到共识`);
         
         // 延迟开始对话，让用户有时间看到初始化消息
         setTimeout(() => {
@@ -260,6 +267,24 @@ class AIRoundTable {
     
     async nextSpeaker() {
         if (!this.isDiscussing || this.isPaused) {
+            return;
+        }
+        
+        // 检查是否达到最大轮次
+        if (this.discussionRound >= this.maxRounds) {
+            this.addSystemMessage('讨论已达到最大轮次，正在总结共识...');
+            setTimeout(() => {
+                this.generateConsensus();
+            }, 2000);
+            return;
+        }
+        
+        // 检查是否已达成共识
+        if (this.checkConsensusReached()) {
+            this.addSystemMessage('讨论已达成共识，正在总结...');
+            setTimeout(() => {
+                this.generateConsensus();
+            }, 2000);
             return;
         }
         
@@ -274,16 +299,23 @@ class AIRoundTable {
             let message;
             
             if (this.apiAvailable && this.qwenAPI) {
-                // 使用真实API
+                // 使用真实API，根据轮次调整提示
                 message = await this.getAIResponse(characterId);
             } else {
-                // 使用模拟对话
-                message = this.generateMessage(character, this.discussionTopic, this.currentSpeakerIndex);
+                // 使用模拟对话，根据轮次调整内容
+                message = this.generateMessage(character, this.discussionTopic, this.discussionRound);
             }
             
             // 移除输入状态，显示消息
             this.hideTypingIndicator();
             this.addCharacterMessage(character, message);
+            
+            // 记录消息到历史
+            this.conversationHistory.push({
+                author: character.name,
+                content: message,
+                round: Math.floor(this.discussionRound / characterArray.length) + 1
+            });
             
         } catch (error) {
             console.error('获取AI回复失败:', error);
@@ -291,12 +323,17 @@ class AIRoundTable {
             this.addSystemMessage(`${character.name}暂时无法发言，跳过...`);
         }
         
+        // 增加讨论轮次
+        this.discussionRound++;
+        
         // 准备下一个发言人
         this.currentSpeakerIndex = (this.currentSpeakerIndex + 1) % characterArray.length;
         
-        // 设置下一个发言（5-8秒后）
+        // 设置下一个发言（根据轮次调整间隔）
         if (this.isDiscussing && !this.isPaused) {
-            const nextDelay = 5000 + Math.random() * 3000; // 5-8秒随机间隔
+            // 后期轮次发言间隔更短，加快收敛
+            const baseDelay = this.discussionRound > 10 ? 3000 : 5000;
+            const nextDelay = baseDelay + Math.random() * 2000;
             setTimeout(() => {
                 this.nextSpeaker();
             }, nextDelay);
@@ -416,153 +453,98 @@ ${previousMessages}
             });
         }
         
-        // 基于上下文生成更有针对性的回复
+        // 计算当前轮次
+        const characterArray = Array.from(this.selectedCharacters);
+        const totalCharacters = characterArray.length;
+        const currentRound = Math.floor(turn / totalCharacters) + 1;
+        
+        // 根据轮次调整回应策略
+        let strategy = 'initial';
+        if (currentRound <= 2) {
+            strategy = 'initial'; // 初期：表达观点
+        } else if (currentRound <= 6) {
+            strategy = 'response'; // 中期：回应他人观点
+        } else if (currentRound <= 10) {
+            strategy = 'synthesis'; // 后期：寻找共识
+        } else {
+            strategy = 'consensus'; // 结束：达成共识
+        }
+        
+        // 基于上下文和轮次生成更有针对性的回复
         const contextualResponses = {
-            'philosopher-li': [
-                contextMessages.length > 0 ? 
-                    `刚才${contextMessages[contextMessages.length-1].author}说得很有意思，这让我想到一个问题...` :
-                    `关于${topic}，我觉得我们得先想想它到底意味着什么...`,
-                contextMessages.length > 0 ?
-                    `听了${contextMessages.map(m => m.author).join('和')}的想法，我觉得从做人的角度来说...` :
-                    `说实话，${topic}让我想到我们平时可能忽略的一些事情...`,
-                contextMessages.length > 0 ?
-                    `我挺赞同${contextMessages[contextMessages.length-1].author}的看法，这让我想到...` :
-                    `我觉得${topic}背后其实反映了我们每个人都会遇到的问题...`,
-                contextMessages.length > 0 ?
-                    `大家说得都很好，我想补充一点自己的看法...` :
-                    `说到底，${topic}还是跟我们的日常生活息息相关...`
-            ],
-            'ceo-wang': [
-                contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}提到的问题很实际，我觉得...` :
-                    `说到${topic}，我觉得关键是要看它能不能真正解决问题...`,
-                contextMessages.length > 0 ?
-                    `刚才${contextMessages.map(m => m.author).join('和')}的讨论让我想到，其实可以...` :
-                    `我觉得${topic}的核心在于找到最适合的方法...`,
-                contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}说得有道理，从做生意的角度...` :
-                    `从实际经验来看，${topic}最重要的是要接地气...`,
-                contextMessages.length > 0 ?
-                    `各位的想法都很有启发，我觉得可以这样做...` :
-                    `说到底，${topic}还是要回归到用户需求本身...`
-            ],
-            'innovator-zhang': [
-                contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}的脑洞真大，这让我想到一个新点子...` :
-                    `说到${topic}，我突然想到一个可能完全不同的思路...`,
-                contextMessages.length > 0 ?
-                    `听了${contextMessages.map(m => m.author).join('和')}的想法，我觉得可以大胆一点...` :
-                    `其实${topic}不一定非得按老办法来，我们可以试试...`,
-                contextMessages.length > 0 ?
-                    `我觉得${contextMessages[contextMessages.length-1].author}说得很对，可以在此基础上...` :
-                    `我觉得${topic}的关键在于打破常规思维...`,
-                contextMessages.length > 0 ?
-                    `大家的讨论很有意思，我觉得可以换个角度看...` :
-                    `说到底，${topic}可能比我们想象的更有意思...`
-            ],
-            'prof-chen': [
-                contextMessages.length > 0 ?
-                    `刚才${contextMessages[contextMessages.length-1].author}说得很好，我补充一点...` :
-                    `关于${topic}，我觉得可以从几个角度来理解...`,
-                contextMessages.length > 0 ?
-                    `结合${contextMessages.map(m => m.author).join('和')}的观点，我发现...` :
-                    `其实${topic}在学术界也有很多讨论，简单来说...`,
-                contextMessages.length > 0 ?
-                    `我注意到${contextMessages[contextMessages.length-1].author}提到的现象，这让我想到...` :
-                    `根据我了解的情况，${topic}的影响主要体现在...`,
-                contextMessages.length > 0 ?
-                    `各位说得都很有道理，我想分享一些观察...` :
-                    `总的来说，${topic}是一个值得我们深入思考的问题...`
-            ],
-            'engineer-wu': [
-                contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}提到的问题很实在，技术上来说...` :
-                    `从技术角度看${topic}，我觉得关键是要...`,
-                contextMessages.length > 0 ?
-                    `听了${contextMessages.map(m => m.author).join('和')}的讨论，我觉得可以这样解决...` :
-                    `其实${topic}的技术难点在于...`,
-                contextMessages.length > 0 ?
-                    `我同意${contextMessages[contextMessages.length-1].author}的看法，系统设计上...` :
-                    `我觉得${topic}需要整体考虑，不能只看局部...`,
-                contextMessages.length > 0 ?
-                    `综合大家的想法，我建议可以这样操作...` :
-                    `说到底，${topic}还是要找到最优的技术方案...`
-            ],
-            'artist-lin': [
-                contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}的描述很有感觉，${topic}让我想到...` :
-                    `我觉得${topic}就像一幅画，每个人都有自己的解读...`,
-                contextMessages.length > 0 ?
-                    `听了${contextMessages.map(m => m.author).join('和')}的分享，我觉得${topic}充满了...` :
-                    `我觉得${topic}其实挺美的，它让我联想到...`,
-                contextMessages.length > 0 ?
-                    `我很欣赏${contextMessages[contextMessages.length-1].author}的视角，从美感来说...` :
-                    `从艺术的角度看，${topic}展现了不一样的魅力...`,
-                contextMessages.length > 0 ?
-                    `大家的讨论像一首曲子，${topic}的节奏...` :
-                    `说到底，${topic}就像生活本身，丰富多彩...`
-            ],
-            'dr-zhou': [
-                contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}说得很有道理，从健康角度...` :
-                    `说到${topic}，我觉得首先要考虑对人的影响...`,
-                contextMessages.length > 0 ?
-                    `基于${contextMessages.map(m => m.author).join('和')}的讨论，我发现${topic}会影响...` :
-                    `我注意到${topic}其实跟我们的身心健康有很大关系...`,
-                contextMessages.length > 0 ?
-                    `我很认同${contextMessages[contextMessages.length-1].author}的看法，心理上...` :
-                    `从心理层面看，${topic}反映了人们的一些真实需求...`,
-                contextMessages.length > 0 ?
-                    `综合大家的想法，我觉得${topic}最重要的是...` :
-                    `说到底，${topic}还是要回归到对人的关怀...`
-            ],
-            'lawyer-huang': [
-                contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}提到的风险很重要，我觉得...` :
-                    `说到${topic}，我觉得还是要把风险考虑清楚...`,
-                contextMessages.length > 0 ?
-                    `结合${contextMessages.map(m => m.author).join('和')}的想法，我们需要注意...` :
-                    `我觉得${topic}可能带来一些我们没注意到的问题...`,
-                contextMessages.length > 0 ?
-                    `我同意${contextMessages[contextMessages.length-1].author}的谨慎态度，${topic}...` :
-                    `谨慎一点说，${topic}确实需要仔细评估...`,
-                contextMessages.length > 0 ?
-                    `综合大家的讨论，我觉得${topic}需要平衡各方...` :
-                    `说到底，${topic}还是要权衡利弊，保护大家的权益...`
-            ],
-            'investor-liu': [
-                contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}的观点很有价值，从投资角度看...` :
-                    `说到${topic}，我觉得关键是看它有没有市场潜力...`,
-                contextMessages.length > 0 ?
-                    `基于${contextMessages.map(m => m.author).join('和')}的见解，我觉得${topic}...` :
-                    `我觉得${topic}很有前景，但也要注意风险...`,
-                contextMessages.length > 0 ?
-                    `听了${contextMessages[contextMessages.length-1].author}的分析，长期来看...` :
-                    `从长期看，${topic}的价值在于能否持续创造价值...`,
-                contextMessages.length > 0 ?
-                    `综合大家的观点，我觉得${topic}相关领域...` :
-                    `说到底，${topic}还是要看市场需不需要...`
-            ],
-            'journalist-zhao': [
-                contextMessages.length > 0 ?
-                    `${contextMessages[contextMessages.length-1].author}说得很有意思，我觉得...` :
-                    `说到${topic}，我觉得有很多值得报道的点...`,
-                contextMessages.length > 0 ?
-                    `结合${contextMessages.map(m => m.author).join('和')}的想法，我觉得${topic}...` :
-                    `我觉得${topic}其实反映了大家现在很关心的一个问题...`,
-                contextMessages.length > 0 ?
-                    `听了${contextMessages[contextMessages.length-1].author}的见解，从大众角度看...` :
-                    `从大家关心的角度看，${topic}可能会...`,
-                contextMessages.length > 0 ?
-                    `综合大家的讨论，我觉得${topic}...` :
-                    `说到底，${topic}这个话题现在确实挺火的...`
-            ]
+            'philosopher-li': {
+                initial: `关于${topic}，我觉得我们得先想想它到底意味着什么...`,
+                response: contextMessages.length > 0 ? `刚才${contextMessages[contextMessages.length-1].author}说得很有意思，这让我想到一个问题...` : `听了大家的想法，我觉得从做人的角度来说...`,
+                synthesis: contextMessages.length > 0 ? `综合${contextMessages.map(m => m.author).join('和')}的观点，我认为...` : `我觉得${topic}背后其实反映了我们每个人都会遇到的问题...`,
+                consensus: `说到底，${topic}还是跟我们的日常生活息息相关，大家都认同...`
+            },
+            'ceo-wang': {
+                initial: `说到${topic}，我觉得关键是要看它能不能真正解决问题...`,
+                response: contextMessages.length > 0 ? `${contextMessages[contextMessages.length-1].author}提到的问题很实际，我觉得...` : `从商业角度看，${topic}的核心在于...`,
+                synthesis: contextMessages.length > 0 ? `结合大家的讨论，我觉得可以这样做...` : `我觉得${topic}最重要的是找到最适合的方法...`,
+                consensus: `最终我们达成共识：${topic}还是要回归到用户需求本身...`
+            },
+            'innovator-zhang': {
+                initial: `说到${topic}，我突然想到一个可能完全不同的思路...`,
+                response: contextMessages.length > 0 ? `${contextMessages[contextMessages.length-1].author}的脑洞真大，这让我想到一个新点子...` : `其实${topic}不一定非得按老办法来，我们可以试试...`,
+                synthesis: contextMessages.length > 0 ? `我觉得${contextMessages[contextMessages.length-1].author}说得很对，可以在此基础上...` : `我觉得${topic}的关键在于打破常规思维...`,
+                consensus: `经过讨论，我们都认为${topic}需要创新性的解决方案...`
+            },
+            'prof-chen': {
+                initial: `关于${topic}，我觉得可以从几个角度来理解...`,
+                response: contextMessages.length > 0 ? `刚才${contextMessages[contextMessages.length-1].author}说得很好，我补充一点...` : `根据学术研究，${topic}的影响主要体现在...`,
+                synthesis: contextMessages.length > 0 ? `综合${contextMessages.map(m => m.author).join('和')}的观点，我发现...` : `总的来说，${topic}是一个值得我们深入思考的问题...`,
+                consensus: `学术界和实践都表明，${topic}需要综合考量...`
+            },
+            'engineer-wu': {
+                initial: `从技术角度看${topic}，我觉得关键是要...`,
+                response: contextMessages.length > 0 ? `${contextMessages[contextMessages.length-1].author}提到的问题很实在，技术上来说...` : `其实${topic}的技术难点在于...`,
+                synthesis: contextMessages.length > 0 ? `综合大家的想法，我建议可以这样操作...` : `我觉得${topic}需要整体考虑，不能只看局部...`,
+                consensus: `技术上我们都认同，${topic}还是要找到最优的解决方案...`
+            },
+            'artist-lin': {
+                initial: `我觉得${topic}就像一幅画，每个人都有自己的解读...`,
+                response: contextMessages.length > 0 ? `${contextMessages[contextMessages.length-1].author}的描述很有感觉，${topic}让我想到...` : `从艺术的角度看，${topic}展现了不一样的魅力...`,
+                synthesis: contextMessages.length > 0 ? `我很欣赏${contextMessages[contextMessages.length-1].author}的视角，从美感来说...` : `大家的讨论像一首曲子，${topic}的节奏...`,
+                consensus: `艺术地来看，我们都感受到${topic}的丰富内涵...`
+            },
+            'dr-zhou': {
+                initial: `说到${topic}，我觉得首先要考虑对人的影响...`,
+                response: contextMessages.length > 0 ? `${contextMessages[contextMessages.length-1].author}说得很有道理，从健康角度...` : `我注意到${topic}其实跟我们的身心健康有很大关系...`,
+                synthesis: contextMessages.length > 0 ? `综合大家的想法，我觉得${topic}最重要的是...` : `从心理层面看，${topic}反映了人们的一些真实需求...`,
+                consensus: `我们都认同，${topic}最终还是要回归到对人的关怀...`
+            },
+            'lawyer-huang': {
+                initial: `说到${topic}，我觉得还是要把风险考虑清楚...`,
+                response: contextMessages.length > 0 ? `${contextMessages[contextMessages.length-1].author}提到的风险很重要，我觉得...` : `我觉得${topic}可能带来一些我们没注意到的问题...`,
+                synthesis: contextMessages.length > 0 ? `综合大家的讨论，我觉得${topic}需要平衡各方...` : `谨慎一点说，${topic}确实需要仔细评估...`,
+                consensus: `经过充分讨论，我们认为${topic}需要在保护权益的前提下推进...`
+            },
+            'investor-liu': {
+                initial: `说到${topic}，我觉得关键是看它有没有市场潜力...`,
+                response: contextMessages.length > 0 ? `${contextMessages[contextMessages.length-1].author}的观点很有价值，从投资角度看...` : `我觉得${topic}很有前景，但也要注意风险...`,
+                synthesis: contextMessages.length > 0 ? `听了${contextMessages[contextMessages.length-1].author}的分析，长期来看...` : `从长期看，${topic}的价值在于能否持续创造价值...`,
+                consensus: `市场角度我们都认同，${topic}关键是要看实际需求和价值创造...`
+            },
+            'journalist-zhao': {
+                initial: `说到${topic}，我觉得有很多值得报道的点...`,
+                response: contextMessages.length > 0 ? `${contextMessages[contextMessages.length-1].author}说得很有意思，我觉得...` : `我觉得${topic}其实反映了大家现在很关心的一个问题...`,
+                synthesis: contextMessages.length > 0 ? `听了${contextMessages[contextMessages.length-1].author}的见解，从大众角度看...` : `从大家关心的角度看，${topic}可能会...`,
+                consensus: `通过讨论我们发现，${topic}确实是当前社会关注的热点话题...`
+            }
         };
         
-        const characterResponses = contextualResponses[character.id || 'old-li'] || contextualResponses['old-li'];
-        const messageIndex = Math.min(turn, characterResponses.length - 1);
-        return characterResponses[messageIndex];
+        const characterResponseMap = contextualResponses[character.id] || contextualResponses['philosopher-li'];
+        let response = characterResponseMap[strategy];
+        
+        // 后期轮次添加总结性语言
+        if (strategy === 'consensus') {
+            response = response.replace(/我觉得/g, '我们都觉得')
+                           .replace(/我认为/g, '我们认为')
+                           .replace(/应该/g, '应该共同');
+        }
+        
+        return response;
     }
     
     showTypingIndicator(character) {
@@ -610,6 +592,90 @@ ${previousMessages}
         
         messagesContainer.appendChild(messageElement);
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    // 检查是否达成共识
+    checkConsensusReached() {
+        if (this.conversationHistory.length < 5) {
+            return false;
+        }
+        
+        // 检查最近几条消息是否包含共识关键词
+        const recentMessages = this.conversationHistory.slice(-3);
+        const consensusFound = recentMessages.some(msg => 
+            this.consensusKeywords.some(keyword => 
+                msg.content.includes(keyword)
+            )
+        );
+        
+        // 检查是否出现重复观点或总结性语言
+        const allMessages = this.conversationHistory.map(msg => msg.content);
+        const uniqueMessages = new Set(allMessages.map(msg => msg.substring(0, 50)));
+        
+        // 如果观点开始重复或出现总结性语言，认为接近共识
+        return consensusFound || (uniqueMessages.size < allMessages.length * 0.7);
+    }
+
+    // 生成共识总结
+    generateConsensus() {
+        const characterArray = Array.from(this.selectedCharacters);
+        
+        // 分析讨论主题和观点
+        const topic = this.discussionTopic;
+        const keyPoints = this.extractKeyPoints();
+        
+        // 生成共识总结
+        let consensus = `经过${Math.floor(this.discussionRound / characterArray.length) + 1}轮深入讨论，我们达成了以下共识：\n\n`;
+        
+        consensus += `**关于"${topic}"的讨论总结：**\n`;
+        consensus += keyPoints;
+        consensus += `\n\n**最终共识：**\n`;
+        consensus += this.generateConsensusStatement();
+        
+        this.addSystemMessage(consensus);
+        
+        // 结束讨论
+        this.stopDiscussion();
+    }
+
+    // 提取关键观点
+    extractKeyPoints() {
+        const points = [];
+        const seenPoints = new Set();
+        
+        this.conversationHistory.forEach(msg => {
+            // 提取每句话的核心观点
+            const sentences = msg.content.split(/[。！？.!?]/);
+            sentences.forEach(sentence => {
+                const trimmed = sentence.trim();
+                if (trimmed.length > 10 && !seenPoints.has(trimmed)) {
+                    // 提取有价值的观点
+                    if (trimmed.includes('认为') || trimmed.includes('觉得') || 
+                        trimmed.includes('应该') || trimmed.includes('需要')) {
+                        points.push(`• ${trimmed}`);
+                        seenPoints.add(trimmed);
+                    }
+                }
+            });
+        });
+        
+        return points.slice(0, 5).join('\n'); // 限制为5个关键点
+    }
+
+    // 生成共识声明
+    generateConsensusStatement() {
+        const topic = this.discussionTopic;
+        const characterArray = Array.from(this.selectedCharacters);
+        
+        // 根据讨论主题生成不同的共识声明
+        const statements = [
+            `大家一致认为，对于"${topic}"这个话题，需要综合考虑各方观点，找到平衡点。`,
+            `经过充分交流，我们认同"${topic}"是一个复杂的问题，需要多角度思考和实践验证。`,
+            `讨论表明，"${topic}"的关键在于理解不同立场，寻求最大公约数。`,
+            `各位专家的观点虽有差异，但在"${topic}"的核心价值上达成了基本一致。`
+        ];
+        
+        return statements[Math.floor(Math.random() * statements.length)];
     }
     
     pauseDiscussion() {
