@@ -840,9 +840,19 @@ ${conversationText}
         const tokenSummary = this.generateTokenSummary();
         
         let consensus = `经过${Math.floor(this.discussionRound / characterArray.length) + 1}轮深入讨论，我们达成了以下共识：<br><br>`;
-        consensus += `<strong>关于"${topic}"的讨论总结：</strong><br>`;
-        consensus += keyPoints.replace(/\n/g, '<br>');
-        consensus += `<br><br><strong>最终共识：</strong><br>`;
+        consensus += `<strong>关于"${topic}"的讨论总结：</strong><br><br>`;
+        
+        // 添加每个角色的观点总结
+        if (keyPoints && keyPoints !== '各方观点精彩纷呈，进行了深入交流') {
+            consensus += keyPoints;
+        } else {
+            // 如果没有提取到观点，显示基本信息
+            const participants = characterArray.map(id => this.characters[id]?.name || '未知角色').join('、');
+            consensus += `参与讨论的角色：${participants}<br>`;
+            consensus += `总消息数：${this.conversationHistory.length}条<br><br>`;
+        }
+        
+        consensus += `<br><strong>最终共识：</strong><br>`;
         consensus += this.generateConsensusStatement();
         consensus += `<br><br><strong>Token用量统计：</strong><br>`;
         consensus += tokenSummary.replace(/\n/g, '<br>');
@@ -933,7 +943,7 @@ ${conversationText}
             }
         });
         
-        return summary || '各方观点精彩 disappered，进行了深入交流';
+        return summary || '各方观点精彩纷呈，进行了深入交流';
     }
 
     // 生成共识声明
